@@ -6,16 +6,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Google Maps API key: local.properties (MAPS_API_KEY=...) or env var (GitHub Actions secret).
-// Never commit a real key. Placeholder keeps builds working; map stays blank until key set.
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-val mapsApiKey: String =
-    localProps.getProperty("MAPS_API_KEY")
-        ?: System.getenv("MAPS_API_KEY")
-        ?: "YOUR_MAPS_API_KEY_HERE"
 
 // Strava API app credentials: local.properties or env / GitHub secrets only.
 // NEVER commit real values. NOTE: BuildConfig values are extractable from the
@@ -38,10 +32,9 @@ android {
         applicationId = "com.shaun.trailwatch"
         minSdk = 30 // Wear OS 3+ (Galaxy Watch 4 and newer)
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
 
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         buildConfigField("String", "STRAVA_CLIENT_ID", "\"$stravaClientId\"")
         buildConfigField("String", "STRAVA_CLIENT_SECRET", "\"$stravaClientSecret\"")
     }
@@ -74,9 +67,8 @@ dependencies {
     implementation("androidx.wear.compose:compose-foundation:1.5.0")
     implementation("androidx.activity:activity-compose:1.9.3")
 
-    // Google Maps (Wear OS supported) + Maps Compose
-    implementation("com.google.android.gms:play-services-maps:19.0.0")
-    implementation("com.google.maps.android:maps-compose:6.4.1")
+    // Free OpenStreetMap tiles via osmdroid — no API key, no billing (v0.5)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 
     // GPS location
     implementation("com.google.android.gms:play-services-location:21.3.0")
