@@ -1,12 +1,12 @@
 # TrailWatch
 
-A basic Samsung Galaxy Watch (Wear OS) app that shows paths and trails on Google Maps.
+A basic Samsung Galaxy Watch (Wear OS) app that shows paths and trails on free OpenStreetMap.
 
 Built for Shaun's **Galaxy Watch7 44mm LTE** (Wear OS) — second project alongside Courtchkpro. **Focus: bike riding trails** (cycleways, MTB, rail trails), walking trails included. Keep it basic first.
 
 ## What it does (v1 goal)
 
-- Map screen on the watch using **Google Maps SDK for Wear OS**
+- Map screen on the watch using **free OpenStreetMap tiles (osmdroid)** — no API key, no billing
 - Shows your GPS location (blue dot / follow-me)
 - Lists nearby trails/paths around you
 - Tap a trail to see it drawn on the map (polyline)
@@ -17,10 +17,10 @@ Built for Shaun's **Galaxy Watch7 44mm LTE** (Wear OS) — second project alongs
 
 ## Status
 
-v0.4 — Strava connect stub added (OAuth placeholder + segments/activities if token present); trail nicknames + user-marked trails in v0.3; live trails wired, not yet built/tested on watch (no Android SDK locally; GitHub Actions is the compile check).
+v0.5 — switched from Google Maps to **free OpenStreetMap (osmdroid 6.1.20)**: no Maps API key, no Google Cloud billing/prepayment needed. Trails, nicknames, marked trails and Strava stub unchanged. Not yet built/tested on watch (no Android SDK locally; GitHub Actions is the compile check).
 
-- [x] Watch confirmed: Galaxy Watch7 44mm LTE, Google Maps chosen
-- [x] Map screen (Compose for Wear OS + Maps Compose), fits whole trail, start marker
+- [x] Watch confirmed: Galaxy Watch7 44mm LTE; free OpenStreetMap chosen (2026-12-26, after Google wanted A$50 prepayment)
+- [x] Map screen (Compose for Wear OS + osmdroid OSM tiles), fits whole trail, start marker, © OpenStreetMap attribution
 - [x] Runtime location permission request + GPS fix (Fused Location)
 - [x] **Live Overpass nearby trails** (8 km): cycleways, MTB (`mtb:scale`), designated bike paths, bicycle/MTB/hiking routes, rail trails; segments merged by name, bike-first, distance + length shown
 - [x] Bike/All/Walk/Marked filter, refresh, loading/error/empty states, Ipswich fallback if no GPS
@@ -29,7 +29,6 @@ v0.4 — Strava connect stub added (OAuth placeholder + segments/activities if t
 - [x] GitHub Actions debug APK workflow
 - [x] Strava stub: connect button, OAuth redirect placeholder, nearby/starred segments + recent activities merged into trail list when connected
 - [ ] Strava API app created by Shaun + keys added (see Strava section) + real sign-in tested
-- [ ] Google Maps API key (Shaun to create — see below; he has Google Pro)
 - [ ] Push to GitHub repo + first successful Actions build
 - [ ] Install + test on watch outdoors
 
@@ -44,25 +43,10 @@ v0.4 — Strava connect stub added (OAuth placeholder + segments/activities if t
 - Trailforks — best MTB trail database, but API is partner/paid only
 - AllTrails, Komoot — no free public trail API for this use
 - Strava — segments/activities via Strava API with Shaun's own account (stub wired, see below); heatmap/routes still not available
-- Google Maps itself — map display only; Places API could add trailheads later (paid/key)
 
-## ⚠️ Google Maps API key needed
+## Map: free OpenStreetMap (no key)
 
-Google Maps on Wear OS needs an API key. **Do not commit a real key to GitHub.**
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com/) → create/select a project
-2. Enable **Maps SDK for Android**
-3. Create an API key, restrict it to Android apps + package `com.shaun.trailwatch`
-4. Put it in `local.properties` (gitignored) for local builds:
-   ```
-   MAPS_API_KEY=your_key_here
-   ```
-5. For GitHub Actions, add it as a repo secret named `MAPS_API_KEY`
-   (Settings → Secrets and variables → Actions)
-
-Until then the placeholder `YOUR_MAPS_API_KEY_HERE` is used and the map will be blank/grey.
-
-> Note: Maps SDK for Android has a free monthly usage allowance, but Google Cloud still asks for a billing account. Check current pricing before enabling. Alternative if Shaun doesn't want billing: switch map tiles to OpenStreetMap (osmdroid / MapLibre) — noted in `docs/PLAN.md`.
+Map tiles come from OpenStreetMap via osmdroid (`TileSourceFactory.MAPNIK`), with in-app "© OpenStreetMap contributors" attribution and the app package as tile user-agent. No API key, no Google Cloud project, no billing. Note: osmdroid upstream is archived (last release 6.1.20, Aug 2024) but stable; MapLibre is the fallback if it ever breaks on newer Wear OS. OSM tile usage policy applies — fine for personal watch use; heavy/public use would need own tile hosting.
 
 ## Strava (connect stub, v0.4)
 
@@ -124,7 +108,6 @@ Shaun asked to connect Strava. What's wired now — **basic stub, not yet tested
 Debug APK via GitHub Actions (same pattern as Courtchkpro):
 
 1. Push this folder to a new GitHub repo (e.g. `jakofall1980-hash/TrailWatch`)
-2. Add `MAPS_API_KEY` secret (optional for first build — map just won't load)
 3. Actions → **Build TrailWatch debug APK** → download `trailwatch-debug-apk` artifact
 4. Install on watch: `adb connect <watch-ip>:5555` then `adb install app-debug.apk`
    (enable Developer options + ADB debugging on the watch first)
@@ -137,7 +120,7 @@ Local build (if Android Studio available): open folder, sync, run on Wear OS emu
 trailwatch/
 ├── app/src/main/java/com/shaun/trailwatch/
 │   ├── MainActivity.kt          # Wear Compose entry, nav between screens
-│   ├── ui/MapScreen.kt          # Google Map + trail polyline + my location
+│   ├── ui/MapScreen.kt          # OpenStreetMap (osmdroid) + trail polyline + my location
 │   ├── ui/TrailListScreen.kt    # Nearby trails list (ScalingLazyColumn)
 │   ├── ui/Theme.kt
 │   └── data/
@@ -152,7 +135,7 @@ trailwatch/
 
 ## Next steps for Shaun
 
-1. **Google Maps API key** — create as above (Google Cloud project, Maps SDK for Android, billing)
-2. Create GitHub repo `jakofall1980-hash/TrailWatch`, push this folder, add `MAPS_API_KEY` secret
-3. First Actions build → download `trailwatch-debug-apk`
-4. Install on Watch7 via ADB Wi-Fi, allow location, test GPS + bike trails outdoors
+1. Push v0.5 to GitHub `jakofall1980-hash/TrailWatch` (no Maps secret needed; Strava secrets optional)
+2. Actions build → download `trailwatch-debug-apk`
+3. Install on Watch7 via ADB Wi-Fi, allow location, test GPS + bike trails + OSM map outdoors
+4. Strava API app + keys when ready (see Strava section)
