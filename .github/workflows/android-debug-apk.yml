@@ -27,11 +27,14 @@ jobs:
         with:
           gradle-version: 8.9
 
-      # MAPS_API_KEY is optional for building; without it the map is blank.
-      # Add it under Settings > Secrets and variables > Actions.
+      # Keys are optional for building; without them map is blank / Strava
+      # shows "not set up". Add under Settings > Secrets and variables > Actions.
+      # Never commit real MAPS_API_KEY / STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET.
       - name: Build debug APK
         env:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK
