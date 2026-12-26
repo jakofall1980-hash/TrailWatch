@@ -1,6 +1,5 @@
 package com.shaun.trailwatch.data
 
-import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -58,7 +57,7 @@ object OverpassClient {
             }
         }
 
-    private data class RawSegment(val name: String, val surface: String, val category: String, val points: List<LatLng>)
+    private data class RawSegment(val name: String, val surface: String, val category: String, val points: List<GeoPoint>)
 
     private fun parse(json: String, userLat: Double, userLon: Double): List<Trail> {
         val elements = JSONObject(json).optJSONArray("elements") ?: return emptyList()
@@ -100,13 +99,13 @@ object OverpassClient {
         }.sortedWith(compareBy({ categoryRank(it.category) }, { it.distanceKm })).take(MAX_TRAILS)
     }
 
-    private fun geometryOf(obj: JSONObject): List<LatLng>? {
+    private fun geometryOf(obj: JSONObject): List<GeoPoint>? {
         val geom = obj.optJSONArray("geometry") ?: return null
         if (geom.length() < 2) return null
-        val points = ArrayList<LatLng>(geom.length())
+        val points = ArrayList<GeoPoint>(geom.length())
         for (i in 0 until geom.length()) {
             val p = geom.optJSONObject(i) ?: continue
-            points += LatLng(p.optDouble("lat"), p.optDouble("lon"))
+            points += GeoPoint(p.optDouble("lat"), p.optDouble("lon"))
         }
         return points.takeIf { it.size >= 2 }
     }
@@ -144,7 +143,7 @@ object OverpassClient {
         }
     }
 
-    private fun polylineKm(points: List<LatLng>): Double =
+    private fun polylineKm(points: List<GeoPoint>): Double =
         points.zipWithNext().sumOf { (a, b) -> haversineKm(a.latitude, a.longitude, b.latitude, b.longitude) }
 
     private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

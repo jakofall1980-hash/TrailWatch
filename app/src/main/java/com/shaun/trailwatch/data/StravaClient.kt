@@ -1,7 +1,6 @@
 package com.shaun.trailwatch.data
 
 import android.content.Context
-import com.google.android.gms.maps.model.LatLng
 import com.shaun.trailwatch.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -192,9 +191,9 @@ object StravaClient {
     }
 
     /** Google encoded-polyline decoder (Strava uses the same format). */
-    internal fun decodePolyline(encoded: String): List<LatLng> {
+    internal fun decodePolyline(encoded: String): List<GeoPoint> {
         if (encoded.isEmpty()) return emptyList()
-        val points = mutableListOf<LatLng>()
+        val points = mutableListOf<GeoPoint>()
         var index = 0
         var lat = 0
         var lng = 0
@@ -218,12 +217,12 @@ object StravaClient {
                 shift += 5
             } while (b >= 0x20)
             lng += if (result and 1 != 0) (result shr 1).inv() else result shr 1
-            points += LatLng(lat / 1e5, lng / 1e5)
+            points += GeoPoint(lat / 1e5, lng / 1e5)
         }
         return points
     }
 
-    private fun nearestKm(points: List<LatLng>, userLat: Double, userLon: Double): Double =
+    private fun nearestKm(points: List<GeoPoint>, userLat: Double, userLon: Double): Double =
         points.minOfOrNull { haversineKm(userLat, userLon, it.latitude, it.longitude) } ?: 0.0
 
     private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

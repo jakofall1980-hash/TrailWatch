@@ -1,7 +1,6 @@
 package com.shaun.trailwatch.data
 
 import android.content.Context
-import com.google.android.gms.maps.model.LatLng
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -93,7 +92,7 @@ class MarkedTrailsStore(context: Context) {
             val seg = segArr.optJSONArray(i) ?: return@mapNotNull null
             (0 until seg.length()).mapNotNull { j ->
                 val p = seg.optJSONArray(j) ?: return@mapNotNull null
-                if (p.length() < 2) null else LatLng(p.optDouble(0), p.optDouble(1))
+                if (p.length() < 2) null else GeoPoint(p.optDouble(0), p.optDouble(1))
             }.takeIf { it.size > 1 }
         }
         if (segments.isEmpty()) return null
