@@ -17,6 +17,19 @@ val mapsApiKey: String =
         ?: System.getenv("MAPS_API_KEY")
         ?: "YOUR_MAPS_API_KEY_HERE"
 
+// Strava API app credentials: local.properties or env / GitHub secrets only.
+// NEVER commit real values. NOTE: BuildConfig values are extractable from the
+// APK, so this is a personal-use stub — move token exchange to a backend
+// before sharing the app. See README "Strava" section.
+val stravaClientId: String =
+    localProps.getProperty("STRAVA_CLIENT_ID")
+        ?: System.getenv("STRAVA_CLIENT_ID")
+        ?: "YOUR_STRAVA_CLIENT_ID_HERE"
+val stravaClientSecret: String =
+    localProps.getProperty("STRAVA_CLIENT_SECRET")
+        ?: System.getenv("STRAVA_CLIENT_SECRET")
+        ?: "YOUR_STRAVA_CLIENT_SECRET_HERE"
+
 android {
     namespace = "com.shaun.trailwatch"
     compileSdk = 35
@@ -25,10 +38,12 @@ android {
         applicationId = "com.shaun.trailwatch"
         minSdk = 30 // Wear OS 3+ (Galaxy Watch 4 and newer)
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.4.0"
 
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("String", "STRAVA_CLIENT_ID", "\"$stravaClientId\"")
+        buildConfigField("String", "STRAVA_CLIENT_SECRET", "\"$stravaClientSecret\"")
     }
 
     buildTypes {
@@ -46,6 +61,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
