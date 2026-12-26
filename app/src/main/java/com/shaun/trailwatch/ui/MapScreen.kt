@@ -40,7 +40,8 @@ fun MapScreen(
     hasLocationPermission: Boolean,
     onToggleMark: () -> Unit,
     onCycleNickname: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onNavigateToStart: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val start = trail.start ?: GeoPoint(-27.6167, 152.7667) // Ipswich, QLD
@@ -115,6 +116,7 @@ fun MapScreen(
             }
             // Tap to cycle fun nicknames; choice is saved locally (auto-marks).
             Button(onClick = onCycleNickname) { Text("Nickname: tap to change") }
+            Button(onClick = onNavigateToStart) { Text("🧭 Navigate to trail start") }
             Button(onClick = onBack) { Text("Back") }
         }
     }

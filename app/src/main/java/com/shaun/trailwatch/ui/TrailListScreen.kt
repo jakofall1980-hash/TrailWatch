@@ -33,7 +33,8 @@ fun TrailListScreen(
     onRefresh: () -> Unit,
     onRequestPermission: () -> Unit,
     stravaStatus: String = "Connect Strava",
-    onStravaClick: () -> Unit = {}
+    onStravaClick: () -> Unit = {},
+    onNavigate: () -> Unit = {}
 ) {
     val markedById = marked.associateBy { it.trail.id }
     var filter by remember { mutableStateOf("Bike") } // bike riding focus by default
@@ -47,6 +48,12 @@ fun TrailListScreen(
     ScalingLazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
             ListHeader { Text("Nearby Trails", textAlign = TextAlign.Center) }
+        }
+        item {
+            // Navigation: search start/destination, footpath route (v0.6).
+            Button(onClick = onNavigate, modifier = Modifier.fillMaxWidth()) {
+                Text("🧭 Navigate", textAlign = TextAlign.Center)
+            }
         }
         item {
             // Strava connect / load segments + recent rides (stub, see README).
