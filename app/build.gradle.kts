@@ -32,8 +32,8 @@ android {
         applicationId = "com.shaun.trailwatch"
         minSdk = 30 // Wear OS 3+ (Galaxy Watch 4 and newer)
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
 
         buildConfigField("String", "STRAVA_CLIENT_ID", "\"$stravaClientId\"")
         buildConfigField("String", "STRAVA_CLIENT_SECRET", "\"$stravaClientSecret\"")
@@ -66,6 +66,7 @@ dependencies {
     implementation("androidx.wear.compose:compose-material3:1.5.0")
     implementation("androidx.wear.compose:compose-foundation:1.5.0")
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.compose.foundation:foundation") // search text fields (v0.6 navigation)
 
     // Free OpenStreetMap tiles via osmdroid — no API key, no billing (v0.5)
     implementation("org.osmdroid:osmdroid-android:6.1.20")
