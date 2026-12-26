@@ -1,6 +1,7 @@
 package com.shaun.trailwatch.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -30,7 +31,15 @@ import com.shaun.trailwatch.data.Trail
  * All trail segments are drawn; camera fits the whole trail.
  */
 @Composable
-fun MapScreen(trail: Trail, hasLocationPermission: Boolean, onBack: () -> Unit) {
+fun MapScreen(
+    trail: Trail,
+    nickname: String,
+    isMarked: Boolean,
+    hasLocationPermission: Boolean,
+    onToggleMark: () -> Unit,
+    onCycleNickname: () -> Unit,
+    onBack: () -> Unit
+) {
     val start = trail.start ?: LatLng(-27.6167, 152.7667) // Ipswich, QLD
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(start, 14f)
@@ -72,11 +81,20 @@ fun MapScreen(trail: Trail, hasLocationPermission: Boolean, onBack: () -> Unit) 
                     })
                 }
             }
-            Marker(state = MarkerState(position = start), title = trail.name)
+            Marker(state = MarkerState(position = start), title = "$nickname (${trail.name})")
         }
-        Button(
-            onClick = onBack,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
-        ) { Text("Back") }
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(nickname)
+            Text(trail.name)
+            Button(onClick = onToggleMark) {
+                Text(if (isMarked) "★ Marked (tap to unmark)" else "☆ Mark this trail")
+            }
+            // Tap to cycle fun nicknames; choice is saved locally (auto-marks).
+            Button(onClick = onCycleNickname) { Text("Nickname: tap to change") }
+            Button(onClick = onBack) { Text("Back") }
+        }
     }
 }
