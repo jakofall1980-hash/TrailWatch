@@ -6,7 +6,14 @@ import android.content.pm.PackageManager
 import android.location.Location
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
+import android.os.Looper
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.Priority
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -33,6 +40,29 @@ object LocationHelper {
             } catch (e: SecurityException) { cont.resume(null) }
         }
         return fresh ?: lastLocation(context)
+    }
+
+    /**
+     * Live GPS fixes for navigation (every ~3 s). Empty flow without
+     * permission. Collecting starts updates; cancelling stops them.
+     */
+    fun locationUpdates(context: Context): Flow<Location> = callbackFlow {
+        if (!hasPermission(context)) { close(); return@callbackFlow }
+        val client = LocationServices.getFusedLocationProviderClient(context)
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 3_000L)
+            .setMinUpdateIntervalMillis(2_000L)
+            .build()
+        val callback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                result.lastLocation?.let { trySend(it) }
+            }
+        }
+        try {
+            client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+        } catch (e: SecurityException) {
+            close(e)
+        }
+        awaitClose { client.removeLocationUpdates(callback) }
     }
 
     suspend fun lastLocation(context: Context): Location? {
