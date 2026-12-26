@@ -18,11 +18,14 @@ import com.shaun.trailwatch.data.LocationHelper
 import com.shaun.trailwatch.data.MarkedTrail
 import com.shaun.trailwatch.data.MarkedTrailsStore
 import com.shaun.trailwatch.data.TrailNicknames
+import com.shaun.trailwatch.data.GeoPoint
 import com.shaun.trailwatch.data.OverpassClient
+import com.shaun.trailwatch.data.PlaceResult
 import com.shaun.trailwatch.data.StravaClient
 import com.shaun.trailwatch.data.SampleTrails
 import com.shaun.trailwatch.data.Trail
 import com.shaun.trailwatch.ui.MapScreen
+import com.shaun.trailwatch.ui.NavigateScreen
 import com.shaun.trailwatch.ui.TrailListScreen
 import com.shaun.trailwatch.ui.TrailLoadState
 import com.shaun.trailwatch.ui.TrailWatchTheme
@@ -48,6 +51,8 @@ class MainActivity : ComponentActivity() {
                 val scope = rememberCoroutineScope()
 
                 var selectedTrail by remember { mutableStateOf<Trail?>(null) }
+                var showNavigate by remember { mutableStateOf(false) }
+                var navigateDestination by remember { mutableStateOf<PlaceResult?>(null) }
                 var trails by remember { mutableStateOf<List<Trail>>(emptyList()) }
                 var state by remember { mutableStateOf(TrailLoadState.LOADING) }
                 var statusText by remember { mutableStateOf<String?>(null) }
@@ -173,7 +178,13 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val trail = selectedTrail
-                if (trail == null) {
+                if (showNavigate) {
+                    NavigateScreen(
+                        hasLocationPermission = hasPermission,
+                        initialDestination = navigateDestination,
+                        onBack = { showNavigate = false }
+                    )
+                } else if (trail == null) {
                     TrailListScreen(
                         trails = trails,
                         marked = marked,
@@ -183,7 +194,11 @@ class MainActivity : ComponentActivity() {
                         onRefresh = { loadTrails() },
                         onRequestPermission = { permissionLauncher.launch(LocationHelper.PERMISSIONS) },
                         stravaStatus = stravaStatus,
-                        onStravaClick = { onStravaClick() }
+                        onStravaClick = { onStravaClick() },
+                        onNavigate = {
+                            navigateDestination = null
+                            showNavigate = true
+                        }
                     )
                 } else {
                     val markedTrail = marked.firstOrNull { it.trail.id == trail.id }
@@ -199,7 +214,16 @@ class MainActivity : ComponentActivity() {
                             val next = options[(options.indexOf(current) + 1).mod(options.size)]
                             marked = markedStore.setNickname(trail, next)
                         },
-                        onBack = { selectedTrail = null }
+                        onBack = { selectedTrail = null },
+                        onNavigateToStart = {
+                            val startPoint = trail.start ?: GeoPoint(-27.6167, 152.7667)
+                            navigateDestination = PlaceResult(
+                                name = trail.name,
+                                displayName = trail.name,
+                                point = startPoint
+                            )
+                            showNavigate = true
+                        }
                     )
                 }
             }
